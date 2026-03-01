@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#2F6FED">
+  <meta name="robots" content="noindex, nofollow">
+  <title>小平商工会 コミュニティプラットフォーム</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- 簡易パスワード認証: 認証前はコンテンツを非表示 -->
+  <style>
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(160deg, #E8F0FE 0%, #F7FAFF 40%, #EBF1FE 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-overlay.hidden { display: none; }
+    .auth-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 4px 16px rgba(47,111,237,0.10);
+      border: 1px solid #E6EEF8;
+      text-align: center;
+    }
+    .auth-card h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1F2A37;
+      margin: 0 0 4px;
+    }
+    .auth-card p {
+      font-size: 0.875rem;
+      color: #4B5563;
+      margin: 0 0 24px;
+    }
+    .auth-card input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #E6EEF8;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #1F2A37;
+      background: #F7FAFF;
+      outline: none;
+      font-family: inherit;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    .auth-card input:focus { border-color: #5B8DF5; }
+    .auth-card button {
+      width: 100%;
+      padding: 14px;
+      background: #2F6FED;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+    .auth-card button:hover { background: #1B4FC2; }
+    .auth-error {
+      color: #D97757;
+      font-size: 0.8125rem;
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+    .auth-icon {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
+    body.auth-locked #top-nav,
+    body.auth-locked #app,
+    body.auth-locked #bottom-nav { visibility: hidden; }
+  </style>
+</head>
+<body class="auth-locked">
+  <!-- 簡易パスワード認証オーバーレイ -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <p>閲覧にはパスワードが必要です</p>
+      <input type="password" id="auth-pw" placeholder="パスワードを入力" autocomplete="off">
+      <button id="auth-btn">認証する</button>
+      <div class="auth-error" id="auth-error"></div>
+    </div>
+  </div>
+  <!-- PC/タブレット用トップナビ (≥641px) -->
+  <header id="top-nav"></header>
+  <!-- メインコンテンツ -->
+  <div id="app"></div>
+  <!-- スマホ用ボトムナビ (≤640px) -->
+  <nav id="bottom-nav"></nav>
+  <!-- 簡易パスワード認証ロジック -->
+  <script>
+  (function() {
+    var PASS = 'kodaira';
+    if (sessionStorage.getItem('auth') === '1') {
+      document.body.classList.remove('auth-locked');
+      document.getElementById('auth-overlay').classList.add('hidden');
+    }
+    function tryAuth() {
+      var val = document.getElementById('auth-pw').value;
+      if (val === PASS) {
+        sessionStorage.setItem('auth', '1');
+        document.getElementById('auth-overlay').classList.add('hidden');
+        document.body.classList.remove('auth-locked');
+      } else {
+        document.getElementById('auth-error').textContent = 'パスワードが正しくありません';
+        document.getElementById('auth-pw').value = '';
+        document.getElementById('auth-pw').focus();
+      }
+    }
+    document.getElementById('auth-btn').addEventListener('click', tryAuth);
+    document.getElementById('auth-pw').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') tryAuth();
+    });
+  })();
+  </script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
